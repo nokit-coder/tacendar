@@ -10,7 +10,7 @@
 #include "dbManager.h"
 #include "event.h"
 
-#include "threadPool.cpp"
+#include "threadPool.h"
 
 class Daemon {
 public:
