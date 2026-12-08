@@ -81,7 +81,7 @@ bool SqliteDb::create_tables() {
   const char *q1 = "CREATE TABLE IF NOT EXISTS events ("
                    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
                    "start_unix INTEGER NOT NULL,"
-                   "end_unix INTEGER NOT NULL,"
+                   "duration_seconds INTEGER NOT NULL,"
                    "name TEXT NOT NULL,"
                    "description TEXT NOT NULL,"
                    "is_checkable INTEGER NOT NULL,"
@@ -120,11 +120,11 @@ bool SqliteDb::insert_event(Event &event) {
   }
 
   const char *q = "INSERT INTO events "
-                  "(id, start_unix, end_unix, name, description, is_checkable, is_checked, status) "
+                  "(id, start_unix, duration_seconds, name, description, is_checkable, is_checked, status) "
                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
                   "ON CONFLICT(id) DO UPDATE SET "
                   "start_unix=excluded.start_unix, "
-                  "end_unix=excluded.end_unix, "
+                  "duration_seconds=excluded.duration_seconds, "
                   "name=excluded.name, "
                   "description=excluded.description, "
                   "is_checkable=excluded.is_checkable, "
@@ -144,7 +144,7 @@ bool SqliteDb::insert_event(Event &event) {
     sqlite3_bind_null(stmt, 1);
   }
   sqlite3_bind_int64(  stmt, 2,  to_unix_seconds(event.start)                       );
-  sqlite3_bind_int64(  stmt, 3,  to_unix_seconds(event.end)                         );
+  sqlite3_bind_int64(  stmt, 3,  event.duration.count()                             );
   sqlite3_bind_text(   stmt, 4,  event.name.c_str(),          -1, SQLITE_TRANSIENT  );
   sqlite3_bind_text(   stmt, 5,  event.description.c_str(),   -1, SQLITE_TRANSIENT  );
   sqlite3_bind_int(    stmt, 6,  event.is_checkable                                 );
@@ -228,7 +228,7 @@ bool SqliteDb::fetch_events(std::vector<std::shared_ptr<Event>> &events) {
 
 									"id, "
 									"start_unix, "
-									"end_unix, "
+									"duration_seconds, "
 									"name, "
 									"description, "
 									"is_checkable, "
@@ -250,7 +250,7 @@ bool SqliteDb::fetch_events(std::vector<std::shared_ptr<Event>> &events) {
 
     e.id           =                                  sqlite3_column_int ( stmt, 0   );
     e.start        = from_unix_seconds(               sqlite3_column_int ( stmt, 1 ) );
-    e.end          = from_unix_seconds(               sqlite3_column_int ( stmt, 2 ) );
+    e.duration     = std::chrono::seconds{             sqlite3_column_int ( stmt, 2 ) };
     e.name         = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 3 )));
     e.description  = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 4 )));
     e.is_checkable =                                  sqlite3_column_int ( stmt, 5   );
@@ -278,7 +278,7 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
 
 									"id, "
 									"start_unix, "
-									"end_unix, "
+									"duration_seconds, "
 									"name, "
 									"description, "
 									"is_checkable, "
@@ -286,7 +286,7 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
 									"status "
 
 									"FROM events "
-									"WHERE (status = ? AND end_unix >= ?) "
+									"WHERE (status = ? AND start_unix + duration_seconds >= ?) "
 									"ORDER BY start_unix ASC, id ASC "
 									"LIMIT 1;";
 
@@ -306,7 +306,7 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
 
     e.id           =                                  sqlite3_column_int ( stmt, 0   );
     e.start        = from_unix_seconds(               sqlite3_column_int ( stmt, 1 ) );
-    e.end          = from_unix_seconds(               sqlite3_column_int ( stmt, 2 ) );
+    e.duration     = std::chrono::seconds{             sqlite3_column_int ( stmt, 2 ) };
     e.name         = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 3 )));
     e.description  = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 4 )));
     e.is_checkable =                                  sqlite3_column_int ( stmt, 5   );
@@ -338,7 +338,7 @@ bool SqliteDb::fetch_running_events(std::vector<std::shared_ptr<Event>> &events)
 
 									"id, "
 									"start_unix, "
-									"end_unix, "
+									"duration_seconds, "
 									"name, "
 									"description, "
 									"is_checkable, "
@@ -363,7 +363,7 @@ bool SqliteDb::fetch_running_events(std::vector<std::shared_ptr<Event>> &events)
 
     e.id           =                                  sqlite3_column_int ( stmt, 0   );
     e.start        = from_unix_seconds(               sqlite3_column_int ( stmt, 1 ) );
-    e.end          = from_unix_seconds(               sqlite3_column_int ( stmt, 2 ) );
+    e.duration     = std::chrono::seconds{             sqlite3_column_int ( stmt, 2 ) };
     e.name         = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 3 )));
     e.description  = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 4 )));
     e.is_checkable =                                  sqlite3_column_int ( stmt, 5   );

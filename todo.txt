@@ -10,7 +10,7 @@ repeater  абстрактный класс позволяющий создав�
 2026-06-12 repeater по дням недели, по дню в месяце, каждый какой-то день(тут еще разновидности) +repeater @idea
 (C) сделать настройку для Daemon::step +daemon подумать что я тут хотел сделать @idea
 (C) сделать нормальное логирование +logger @feat
-(A) убрать event.end, добавить event.durations +event @feat
+x 2026-12-08 2026-12-08 убрать event.end, добавить event.duration +event @feat
 (B) 2026-10-20 структуру для ошибок +dbManager @feat
 (A) 2026-11-08 сделать auto варианты для новых методов +dbManager @feat
 2026-11-08 repeater по дням в месяце может хранить дни одном int и получать из битов +repeater @idea
