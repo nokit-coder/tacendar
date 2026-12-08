@@ -1,4 +1,4 @@
-ACXXFLAGS = 
+ACXXFLAGS =
 CXXFLAGS = $(ACXXFLAGS) -std=c++23 -lsqlite3 -Iinclude
 
 SRCS = main.cpp dbManager.cpp event.cpp action.cpp daemon.cpp threadPool.cpp
@@ -12,6 +12,9 @@ main: $(OBJS) obj
 
 obj:
 	mkdir -p obj
+
+obj/main.o: src/main.cpp | obj
+	g++ $(CXXFLAGS) -c $< -o $@
 
 obj/%.o: src/%.cpp include/%.h | obj
 	g++ $(CXXFLAGS) -c $< -o $@
