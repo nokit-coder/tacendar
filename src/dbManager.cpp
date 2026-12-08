@@ -299,8 +299,8 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
     return false;
   }
 
-  sqlite3_bind_int(   stmt, 1, static_cast<int>( Event::Status::STOPPED ));
-  sqlite3_bind_int64( stmt, 2, static_cast<sqlite3_int64>( now_unix     ));
+  sqlite3_bind_int   (stmt, 1, static_cast<int>( Event::Status::STOPPED ));
+  sqlite3_bind_int64 (stmt, 2, static_cast<sqlite3_int64>( now_unix     ));
 
   rc = sqlite3_step(stmt);
   if (rc == SQLITE_ROW) {
@@ -308,7 +308,7 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
 
     e.id           =                                  sqlite3_column_int ( stmt, 0   );
     e.start        = from_unix_seconds(               sqlite3_column_int ( stmt, 1 ) );
-    e.duration     = std::chrono::seconds{             sqlite3_column_int ( stmt, 2 ) };
+    e.duration     = std::chrono::seconds{            sqlite3_column_int ( stmt, 2 ) };
     e.name         = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 3 )));
     e.description  = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 4 )));
     e.is_checkable =                                  sqlite3_column_int ( stmt, 5   );
@@ -358,14 +358,14 @@ bool SqliteDb::fetch_running_events(std::vector<std::shared_ptr<Event>> &events)
     return false;
   }
 
-  sqlite3_bind_int(   stmt, 1, static_cast<int>( Event::Status::RUNNING ));
+  sqlite3_bind_int(stmt, 1, static_cast<int>( Event::Status::RUNNING ));
 
   while (sqlite3_step(stmt) == SQLITE_ROW) {
     Event e;
 
     e.id           =                                  sqlite3_column_int ( stmt, 0   );
     e.start        = from_unix_seconds(               sqlite3_column_int ( stmt, 1 ) );
-    e.duration     = std::chrono::seconds{             sqlite3_column_int ( stmt, 2 ) };
+    e.duration     = std::chrono::seconds{            sqlite3_column_int ( stmt, 2 ) };
     e.name         = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 3 )));
     e.description  = reinterpret_cast<const char *>(( sqlite3_column_text( stmt, 4 )));
     e.is_checkable =                                  sqlite3_column_int ( stmt, 5   );
