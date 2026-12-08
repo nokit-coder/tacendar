@@ -19,10 +19,10 @@ void ActionCommand::load_from_db(sqlite3_stmt *stmt) {
 
 	for (int i = 0; i < sqlite3_column_count(stmt); i++) {
 		std::string name = sqlite3_column_name(stmt, i);
-		if ( name == "command"   ) command   = reinterpret_cast<const char *>(sqlite3_column_text  (stmt, i));
-		if ( name == "exit_code" ) exit_code =                                sqlite3_column_int64 (stmt, i) ;
-		if ( name == "output"    ) output    = reinterpret_cast<const char *>(sqlite3_column_text  (stmt, i));
-	}
+		if ( name == "text1"   ) command   = reinterpret_cast<const char *>(sqlite3_column_text  (stmt, i));
+		if ( name == "text2"   ) output      = reinterpret_cast<const char *>(sqlite3_column_text  (stmt, i));
+		if ( name == "int1"    ) exit_code   =                                sqlite3_column_int64 (stmt, i) ;
+	} // TODO: fix indent
 }
 
 void Action::save_to_db(sqlite3_stmt *stmt) const {
@@ -38,13 +38,16 @@ void Action::save_to_db(sqlite3_stmt *stmt) const {
 void ActionCommand::save_to_db(sqlite3_stmt *stmt) const {
   Action::save_to_db(stmt);
 
-  int idx_cmd  = sqlite3_bind_parameter_index( stmt, ":command"   );
-  int idx_exit = sqlite3_bind_parameter_index( stmt, ":exit_code" );
-  int idx_out  = sqlite3_bind_parameter_index( stmt, ":output"    );
+  int idx_text1 = sqlite3_bind_parameter_index( stmt, ":text1" );
+  int idx_text2 = sqlite3_bind_parameter_index( stmt, ":text2" );
+  int idx_int1  = sqlite3_bind_parameter_index( stmt, ":int1"  );
+  int idx_int2  = sqlite3_bind_parameter_index( stmt, ":int2"  );
 
-  if ( idx_cmd > 0  ) { sqlite3_bind_text ( stmt, idx_cmd,  command.c_str(), -1, SQLITE_TRANSIENT ); }
-  if ( idx_exit > 0 ) { sqlite3_bind_int  ( stmt, idx_exit, exit_code														  ); }
-  if ( idx_out > 0  ) { sqlite3_bind_text ( stmt, idx_out,  output.c_str(),  -1, SQLITE_TRANSIENT ); }
+  if ( idx_text1 > 0 ) { sqlite3_bind_text ( stmt, idx_text1,  command.c_str(), -1, SQLITE_TRANSIENT ); }
+  if ( idx_text2 > 0 ) { sqlite3_bind_text ( stmt, idx_text2,  output.c_str(),  -1, SQLITE_TRANSIENT ); }
+  if ( idx_int1  > 0 ) { sqlite3_bind_int  ( stmt, idx_int1,   exit_code      ); }
+  if ( idx_int2  > 0 ) { sqlite3_bind_int  ( stmt, idx_int2,   0              ); }
+	// TODO: fix indent
 }
 
 int operator+(Action::Status s) { return static_cast<int>(s); }

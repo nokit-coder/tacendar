@@ -99,9 +99,10 @@ bool SqliteDb::create_tables() {
                    "event_id INTEGER NOT NULL,"
                    "status INTEGER NOT NULL,"
                    "type INTEGER NOT NULL,"
-                   "command TEXT NOT NULL DEFAULT '',"
-                   "exit_code INTEGER NOT NULL DEFAULT 0,"
-                   "output TEXT NOT NULL DEFAULT '',"
+                   "text1 TEXT NOT NULL DEFAULT '',"
+                   "text2 TEXT NOT NULL DEFAULT '',"
+                   "int1 INTEGER NOT NULL DEFAULT 0,"
+                   "int2 INTEGER NOT NULL DEFAULT 0,"
                    "FOREIGN KEY(event_id) REFERENCES events(id)"
                    ");";
 
@@ -174,15 +175,16 @@ bool SqliteDb::insert_action(Action &action, const uint64_t &event_id) {
   }
 
   const char *q = "INSERT INTO actions "
-                  "(id, event_id, status, type, command, exit_code, output) "
+                  "(id, event_id, status, type, text1, text2, int1, int2) "
                   "VALUES "
-                  "(:id, :event_id, :status, :type, :command, :exit_code, :output) "
+                  "(:id, :event_id, :status, :type, :text1, :text2, :int1, :int2) "
                   "ON CONFLICT(id) DO UPDATE SET "
                   "event_id=excluded.event_id, "
                   "status=excluded.status, "
-                  "command=excluded.command, "
-                  "exit_code=excluded.exit_code, "
-                  "output=excluded.output";
+                  "text1=excluded.text1, "
+                  "text2=excluded.text2, "
+                  "int1=excluded.int1, "
+                  "int2=excluded.int2";
 
   sqlite3_stmt *stmt = nullptr;
   int rc = sqlite3_prepare_v2(_db, q, -1, &stmt, nullptr);
@@ -398,9 +400,10 @@ bool SqliteDb::fetch_actions(const uint64_t event_id, std::vector<std::shared_pt
 									"id, "
 									"type, "
 									"status, "
-									"command, "
-									"exit_code, "
-									"output "
+									"text1, "
+									"text2, "
+									"int1, "
+									"int2 "
 
 									"FROM actions "
 									"WHERE event_id = ?";

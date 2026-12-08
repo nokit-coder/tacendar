@@ -8,3 +8,7 @@ x 2026-06-11 2026-06-11 сохранение статусов action и event +d
 x 2026-06-12 2026-06-12 сделать Action классом, а event структурой +action +event @refactor
 x 2026-06-12 2026-06-12 сохранение бд +daemon @feat
 x 2026-11-13 2026-11-08 подумать что в каком порядке должно выполнятся +daemon @idea
+x 2026-12-08 2026-12-08 убрать event.end, добавить event.duration +event @feat
+x 2026-11-13 2026-11-08 разнести threadPool по файлам(.h, .cpp) +threadPool @refactor
+x 2026-12-08 2026-12-08 убрать event.end, добавить event.duration +event @feat
+x 2026-11-13 2026-11-08 разнести threadPool по файлам(.h, .cpp) +threadPool @refactor
