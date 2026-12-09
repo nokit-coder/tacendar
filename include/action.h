@@ -47,3 +47,20 @@ public:
   uint16_t exit_code = 0;
   std::string output;
 };
+
+class ActionNotify : public Action {
+public:
+  ActionNotify();
+
+  virtual void exec();
+  void save_to_db(sqlite3_stmt *stmt) const;
+  void load_from_db(sqlite3_stmt *stmt);
+  void print_debug();
+
+  std::string title;
+  std::string body;
+  std::string icon;
+  // int urgency = 1;
+  // int timeout_ms = -1; // -1 -> default
+  // std::string category;
+};

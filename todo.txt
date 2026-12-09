@@ -5,7 +5,7 @@
 (D) разнести actions по файлам когда их будет много +action @refactor
 (B) вынести prepare_stmt в функцию +dbManager @refactor
 (D) добавить ALIAS в sql fetch запросах(т.к. Action и Event ничего не знает про то, что происходит в sql запросах) +dbManager @refactor подумать что я хотел тут сделать @idea
-(B) добавить ActionNotify +action @feat
+x 2026-12-09 2026-12-09 добавить ActionNotify +action @feat
 repeater  абстрактный класс позволяющий создавать повторяющейся event +repeater @idea
 2026-06-12 repeater по дням недели, по дню в месяце, каждый какой-то день(тут еще разновидности) +repeater @idea
 (C) сделать настройку для Daemon::step +daemon подумать что я тут хотел сделать @idea

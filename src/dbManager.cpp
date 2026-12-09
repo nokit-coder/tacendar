@@ -425,6 +425,8 @@ bool SqliteDb::fetch_actions(const uint64_t event_id, std::vector<std::shared_pt
 
     if (type == ActionType::Command) {
       a = std::make_shared<ActionCommand>();
+    } else if (type == ActionType::Notify) {
+      a = std::make_shared<ActionNotify>();
     } else {
       continue;
     }
