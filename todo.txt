@@ -1,11 +1,9 @@
 (C) разнести dbManager по файлам +dbManager @refactor
-(E) добавить базовый класс Db и наследования для поддержки разных схем +dbManager @refactor
 (A) реализовать чекалку для бд +watchdog @feat
 (C) реализовать задержку для action +action @feat
 (D) разнести actions по файлам когда их будет много +action @refactor
 (B) вынести prepare_stmt в функцию +dbManager @refactor
 (D) добавить ALIAS в sql fetch запросах(т.к. Action и Event ничего не знает про то, что происходит в sql запросах) +dbManager @refactor подумать что я хотел тут сделать @idea
-x 2026-12-09 2026-12-09 добавить ActionNotify +action @feat
 repeater  абстрактный класс позволяющий создавать повторяющейся event +repeater @idea
 2026-06-12 repeater по дням недели, по дню в месяце, каждый какой-то день(тут еще разновидности) +repeater @idea
 (C) сделать настройку для Daemon::step +daemon подумать что я тут хотел сделать @idea
@@ -23,3 +21,6 @@ repeater  абстрактный класс позволяющий создав�
 (D) 2026-11-12 интеграция с tmux: запуск команды в новом tmux window/pane @feat +action
 (A) 2026-11-13 норм функции start stop в +threadPool @feat
 (B) 2026-12-09 вынести части sql запросов +dbManager @refactor
+(B) 2026-12-09 добавить urgency +action @feat
+(B) 2026-12-09 добавить timeout +action @feat
+(B) 2026-12-09 добавить category +action @feat

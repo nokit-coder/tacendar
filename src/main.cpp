@@ -45,6 +45,7 @@ int main() {
 
 		std::println("insert event 1");
 		auto_insert_event(db, e);
+		if_err();
 	}
 	std::println("notify");
 	d.notify();

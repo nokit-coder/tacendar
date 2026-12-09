@@ -101,10 +101,10 @@ bool SqliteDb::create_tables() {
 			"event_id INTEGER NOT NULL,"
 			"status INTEGER NOT NULL,"
 			"type INTEGER NOT NULL,"
-			"text1 TEXT NOT NULL DEFAULT '',"
-			"text2 TEXT NOT NULL DEFAULT '',"
-			"int1 INTEGER NOT NULL DEFAULT 0,"
-			"int2 INTEGER NOT NULL DEFAULT 0,"
+			"text1 TEXT,"
+			"text2 TEXT,"
+			"int1 INTEGER,"
+			"int2 INTEGER,"
 		"FOREIGN KEY(event_id) REFERENCES events(id)"
 		");";
 
