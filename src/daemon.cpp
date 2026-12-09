@@ -89,10 +89,6 @@ void Daemon::daemon() {
 			std::println("failed to fetch next event: {}", _db.last_error());
 		}
 
-		if (event != nullptr) {
-			_db.fetch_actions(event->id, event->actions);
-		}
-
 		// ожидание
 		if (event != nullptr) {
 			std::println("wait start"); // DEBUG
@@ -109,7 +105,7 @@ void Daemon::daemon() {
 		if (!_is_running) { break; }
 		if (_db_changed)  { continue; }
 
-		// выполнение event
+		// дебаг лог
 	 	std::println("check event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
 
 		// сохраняем в бд новый статус event
