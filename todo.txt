@@ -22,3 +22,4 @@ repeater  абстрактный класс позволяющий создав�
 (B) 2026-11-10 таймауты в для процессов +action @feat
 (D) 2026-11-12 интеграция с tmux: запуск команды в новом tmux window/pane @feat +action
 (A) 2026-11-13 норм функции start stop в +threadPool @feat
+(B) 2026-12-09 вынести части sql запросов +dbManager @refactor

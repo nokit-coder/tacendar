@@ -78,33 +78,35 @@ bool SqliteDb::create_tables() {
   }
 
   // EVENTS
-  const char *q1 = "CREATE TABLE IF NOT EXISTS events ("
-                   "id INTEGER PRIMARY KEY AUTOINCREMENT,"
-                   "start_unix INTEGER NOT NULL,"
-                   "duration_seconds INTEGER NOT NULL,"
-                   "name TEXT NOT NULL,"
-                   "description TEXT NOT NULL,"
-                   "is_checkable INTEGER NOT NULL,"
-                   "is_checked INTEGER NOT NULL,"
-                   "status INTEGER NOT NULL"
-                   ");";
+  const char *q1 =
+		"CREATE TABLE IF NOT EXISTS events ("
+			"id INTEGER PRIMARY KEY AUTOINCREMENT,"
+			"start_unix INTEGER NOT NULL,"
+			"duration_seconds INTEGER NOT NULL,"
+			"name TEXT NOT NULL,"
+			"description TEXT NOT NULL,"
+			"is_checkable INTEGER NOT NULL,"
+			"is_checked INTEGER NOT NULL,"
+			"status INTEGER NOT NULL"
+		");";
 
   if (!exec(q1)) {
     return false;
   }
 
   // ACTIONS
-  const char *q2 = "CREATE TABLE IF NOT EXISTS actions ("
-                   "id INTEGER PRIMARY KEY AUTOINCREMENT,"
-                   "event_id INTEGER NOT NULL,"
-                   "status INTEGER NOT NULL,"
-                   "type INTEGER NOT NULL,"
-                   "text1 TEXT NOT NULL DEFAULT '',"
-                   "text2 TEXT NOT NULL DEFAULT '',"
-                   "int1 INTEGER NOT NULL DEFAULT 0,"
-                   "int2 INTEGER NOT NULL DEFAULT 0,"
-                   "FOREIGN KEY(event_id) REFERENCES events(id)"
-                   ");";
+  const char *q2 =
+		"CREATE TABLE IF NOT EXISTS actions ("
+			"id INTEGER PRIMARY KEY AUTOINCREMENT,"
+			"event_id INTEGER NOT NULL,"
+			"status INTEGER NOT NULL,"
+			"type INTEGER NOT NULL,"
+			"text1 TEXT NOT NULL DEFAULT '',"
+			"text2 TEXT NOT NULL DEFAULT '',"
+			"int1 INTEGER NOT NULL DEFAULT 0,"
+			"int2 INTEGER NOT NULL DEFAULT 0,"
+		"FOREIGN KEY(event_id) REFERENCES events(id)"
+		");";
 
   if (!exec(q2)) {
     return false;
@@ -120,17 +122,18 @@ bool SqliteDb::insert_event(Event &event) {
     return false;
   }
 
-  const char *q = "INSERT INTO events "
-                  "(id, start_unix, duration_seconds, name, description, is_checkable, is_checked, status) "
-                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
-                  "ON CONFLICT(id) DO UPDATE SET "
-                  "start_unix=excluded.start_unix, "
-                  "duration_seconds=excluded.duration_seconds, "
-                  "name=excluded.name, "
-                  "description=excluded.description, "
-                  "is_checkable=excluded.is_checkable, "
-                  "is_checked=excluded.is_checked,"
-                  "status=excluded.status;";
+  const char *q =
+		"INSERT INTO events "
+			"(id, start_unix, duration_seconds, name, description, is_checkable, is_checked, status) "
+		"VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+		"ON CONFLICT(id) DO UPDATE SET "
+			"start_unix=excluded.start_unix, "
+			"duration_seconds=excluded.duration_seconds, "
+			"name=excluded.name, "
+			"description=excluded.description, "
+			"is_checkable=excluded.is_checkable, "
+			"is_checked=excluded.is_checked,"
+			"status=excluded.status;";
 
   sqlite3_stmt *stmt = nullptr;
   int rc = sqlite3_prepare_v2(_db, q, -1, &stmt, nullptr);
@@ -174,17 +177,18 @@ bool SqliteDb::insert_action(Action &action, const uint64_t &event_id) {
     return false;
   }
 
-  const char *q = "INSERT INTO actions "
-                  "(id, event_id, status, type, text1, text2, int1, int2) "
-                  "VALUES "
-                  "(:id, :event_id, :status, :type, :text1, :text2, :int1, :int2) "
-                  "ON CONFLICT(id) DO UPDATE SET "
-                  "event_id=excluded.event_id, "
-                  "status=excluded.status, "
-                  "text1=excluded.text1, "
-                  "text2=excluded.text2, "
-                  "int1=excluded.int1, "
-                  "int2=excluded.int2";
+  const char *q =
+		"INSERT INTO actions "
+			"(id, event_id, status, type, text1, text2, int1, int2) "
+		"VALUES "
+			"(:id, :event_id, :status, :type, :text1, :text2, :int1, :int2) "
+		"ON CONFLICT(id) DO UPDATE SET "
+			"event_id=excluded.event_id, "
+			"status=excluded.status, "
+			"text1=excluded.text1, "
+			"text2=excluded.text2, "
+			"int1=excluded.int1, "
+			"int2=excluded.int2";
 
   sqlite3_stmt *stmt = nullptr;
   int rc = sqlite3_prepare_v2(_db, q, -1, &stmt, nullptr);
@@ -226,18 +230,17 @@ bool SqliteDb::fetch_events(std::vector<std::shared_ptr<Event>> &events) {
     return false;
   }
 
-  const char *q = "SELECT "
-
-									"id, "
-									"start_unix, "
-									"duration_seconds, "
-									"name, "
-									"description, "
-									"is_checkable, "
-									"is_checked, "
-									"status "
-
-									"FROM events;";
+  const char *q =
+		"SELECT "
+			"id, "
+			"start_unix, "
+			"duration_seconds, "
+			"name, "
+			"description, "
+			"is_checkable, "
+			"is_checked, "
+			"status "
+		"FROM events;";
 
   sqlite3_stmt *stmt;
 
@@ -276,21 +279,20 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
     return false;
   }
 
-  const char *q = "SELECT "
-
-									"id, "
-									"start_unix, "
-									"duration_seconds, "
-									"name, "
-									"description, "
-									"is_checkable, "
-									"is_checked, "
-									"status "
-
-									"FROM events "
-									"WHERE (status = ? AND start_unix + duration_seconds >= ?) "
-									"ORDER BY start_unix ASC, id ASC "
-									"LIMIT 1;";
+  const char *q =
+		"SELECT "
+			"id, "
+			"start_unix, "
+			"duration_seconds, "
+			"name, "
+			"description, "
+			"is_checkable, "
+			"is_checked, "
+			"status "
+		"FROM events "
+		"WHERE (status = ? AND start_unix + duration_seconds >= ?) "
+		"ORDER BY start_unix ASC, id ASC "
+		"LIMIT 1;";
 
   sqlite3_stmt *stmt = nullptr;
   int rc = sqlite3_prepare_v2(_db, q, -1, &stmt, nullptr);
@@ -336,20 +338,19 @@ bool SqliteDb::fetch_running_events(std::vector<std::shared_ptr<Event>> &events)
     return false;
   }
 
-  const char *q = "SELECT "
-
-									"id, "
-									"start_unix, "
-									"duration_seconds, "
-									"name, "
-									"description, "
-									"is_checkable, "
-									"is_checked, "
-									"status "
-
-									"FROM events "
-									"WHERE (status = ?) "
-									"ORDER BY start_unix ASC, id ASC ";
+  const char *q =
+		"SELECT "
+			"id, "
+			"start_unix, "
+			"duration_seconds, "
+			"name, "
+			"description, "
+			"is_checkable, "
+			"is_checked, "
+			"status "
+		"FROM events "
+		"WHERE (status = ?) "
+		"ORDER BY start_unix ASC, id ASC ";
 
   sqlite3_stmt *stmt = nullptr;
   int rc = sqlite3_prepare_v2(_db, q, -1, &stmt, nullptr);
@@ -395,18 +396,17 @@ bool SqliteDb::fetch_actions(const uint64_t event_id, std::vector<std::shared_pt
     return false;
   }
 
-  const char *q = "SELECT "
-
-									"id, "
-									"type, "
-									"status, "
-									"text1, "
-									"text2, "
-									"int1, "
-									"int2 "
-
-									"FROM actions "
-									"WHERE event_id = ?";
+  const char *q =
+		"SELECT "
+			"id, "
+			"type, "
+			"status, "
+			"text1, "
+			"text2, "
+			"int1, "
+			"int2 "
+		"FROM actions "
+		"WHERE event_id = ?";
 
   sqlite3_stmt *stmt;
 
