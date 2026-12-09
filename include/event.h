@@ -29,4 +29,4 @@ public:
 int operator+(Event::Status s);
 
 int64_t to_unix_seconds(std::chrono::system_clock::time_point tp);
-std::chrono::system_clock::time_point from_unix_seconds(int64_t unix_seconds);
+std::chrono::system_clock::time_point from_unix_seconds(time_t unix_seconds);
