@@ -44,21 +44,8 @@ bool Daemon::stop_daemon() {
 
 void Daemon::daemon() {
 	while (_is_running) {
-		// если база проблема с action и база не изменилась скипаем
-		// поиск ближайшего event
-
-		// ожидание
-		// если прерывание
-		// - база изменилась
-		// - завершение демона
-		// - action завершился
-		
-		// обработка event
-
 		if (!_is_running) { break; }
 		if (_db_changed) { _db_changed = false; std::println("db changed"); }
-
-		auto now = std::chrono::system_clock::now();
 
 		std::unique_lock<std::mutex> lock(_mutex);
 
@@ -69,15 +56,20 @@ void Daemon::daemon() {
 				for (const auto& event : events) {
 					std::println("check running event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
 					_db.fetch_actions(event->id, event->actions);
-					for (const auto& action : event->actions) {
-						if (action->status == Action::Status::STOPPED) {
-							action->status = Action::Status::RUNNING;
-							if (!_db.insert_action(*action, event->id)) {
-								std::println("fuck... failed to update action: {}", _db.last_error());
-								continue;
-							}
-							exec_action_in_thread(action, event->id);
+					for (const auto &action : event->actions) {
+						action->print_debug(); // DEBUG
+
+						if (action->status != Action::Status::STOPPED) { continue; }
+						std::println("execute action\n"); // DEBUG
+
+						action->status = Action::Status::RUNNING;
+						if (!_db.insert_action(*action, event->id)) {
+							std::println("fuck... failed to update action: {}", _db.last_error());
+							continue;
 						}
+						exec_action_in_thread(action, event->id);
+
+						// break;
 					}
 
 					if (event->actions.empty() || event->actions.back()->status == Action::Status::PAST) {
@@ -93,7 +85,7 @@ void Daemon::daemon() {
 
 		// поиск ближайшего event дял обработки
 		std::shared_ptr<Event> event;
-		if (!_db.fetch_next_event(event, to_unix_seconds(now))) {
+		if (!_db.fetch_next_event(event, to_unix_seconds(std::chrono::system_clock::now()))) {
 			std::println("failed to fetch next event: {}", _db.last_error());
 		}
 
@@ -117,34 +109,16 @@ void Daemon::daemon() {
 		if (!_is_running) { break; }
 		if (_db_changed)  { continue; }
 
-		if (event == nullptr) { continue; }
-
 		// выполнение event
 	 	std::println("check event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
 
-		for (const auto &action : event->actions) {
-			action->print_debug(); // DEBUG
-
-			if (action->status != Action::Status::STOPPED) { continue; }
-			std::println("execute action\n"); // DEBUG
-
-			// сохраняем в бд
-			if (event->status != Event::Status::RUNNING) {
-				event->status = Event::Status::RUNNING;
-				if (!_db.insert_event(*event)) {
-					std::println("fuck... failed to update event: {}", _db.last_error());
-					continue;
-				}
-			}
-
-			action->status = Action::Status::RUNNING;
-			if (!_db.insert_action(*action, event->id)) {
-				std::println("fuck... failed to update action: {}", _db.last_error());
+		// сохраняем в бд новый статус event
+		if (event->status != Event::Status::RUNNING) {
+			event->status = Event::Status::RUNNING;
+			if (!_db.insert_event(*event)) {
+				std::println("fuck... failed to update event: {}", _db.last_error());
 				continue;
 			}
-			exec_action_in_thread(action, event->id);
-
-			// break;
 		}
 	}
 }
@@ -175,3 +149,4 @@ void Daemon::exec_action_in_thread(std::shared_ptr<Action> action, const uint64_
 		this->_cv.notify_all();
 	});
 }
+
