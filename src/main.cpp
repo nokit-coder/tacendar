@@ -36,11 +36,14 @@ int main() {
 		Event e;
 		e.id = 0;
 		e.name = "e1";
-		e.start = std::chrono::system_clock::now() + std::chrono::seconds(4);
-		e.duration = std::chrono::seconds(5);
+		e.start = std::chrono::system_clock::now() + std::chrono::seconds(1);
+		e.duration = std::chrono::seconds(2);
 
 		auto a = std::make_shared<ActionNotify>();
-		a->title = "test nottification";
+		a->title = "test";
+		a->body = "test nottification";
+		a->icon = "mail-send";
+		a->timeout = 1000;
 		e.actions.push_back(a);
 
 		std::println("insert event 1");
@@ -50,5 +53,5 @@ int main() {
 	std::println("notify");
 	d.notify();
 	
-	std::this_thread::sleep_for(std::chrono::seconds(10));
+	std::this_thread::sleep_for(std::chrono::seconds(3));
 }

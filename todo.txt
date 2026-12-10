@@ -22,5 +22,5 @@ repeater  абстрактный класс позволяющий создав�
 (A) 2026-11-13 норм функции start stop в +threadPool @feat
 (B) 2026-12-09 вынести части sql запросов +dbManager @refactor
 (B) 2026-12-09 добавить urgency +action @feat
-(B) 2026-12-09 добавить timeout +action @feat
+x 2026-12-10 2026-12-09 добавить timeout +action @feat
 (B) 2026-12-09 добавить category +action @feat

@@ -61,6 +61,6 @@ public:
   std::string body;
   std::string icon;
   // int urgency = 1;
-  // int timeout_ms = -1; // -1 -> default
+  uint32_t timeout = -1; // -1 -> default
   // std::string category;
 };
