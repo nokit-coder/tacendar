@@ -103,6 +103,8 @@ bool SqliteDb::create_tables() {
 			"type INTEGER NOT NULL,"
 			"text1 TEXT,"
 			"text2 TEXT,"
+			"text3 TEXT,"
+			"text4 TEXT,"
 			"int1 INTEGER,"
 			"int2 INTEGER,"
 		"FOREIGN KEY(event_id) REFERENCES events(id)"
@@ -179,14 +181,16 @@ bool SqliteDb::insert_action(Action &action, const uint64_t &event_id) {
 
   const char *q =
 		"INSERT INTO actions "
-			"(id, event_id, status, type, text1, text2, int1, int2) "
+			"(id, event_id, status, type, text1, text2, text3, text4, int1, int2) "
 		"VALUES "
-			"(:id, :event_id, :status, :type, :text1, :text2, :int1, :int2) "
+			"(:id, :event_id, :status, :type, :text1, :text2, :text3, :text4, :int1, :int2) "
 		"ON CONFLICT(id) DO UPDATE SET "
 			"event_id=excluded.event_id, "
 			"status=excluded.status, "
 			"text1=excluded.text1, "
 			"text2=excluded.text2, "
+			"text3=excluded.text3, "
+			"text4=excluded.text4, "
 			"int1=excluded.int1, "
 			"int2=excluded.int2";
 
@@ -403,6 +407,8 @@ bool SqliteDb::fetch_actions(const uint64_t event_id, std::vector<std::shared_pt
 			"status, "
 			"text1, "
 			"text2, "
+			"text3, "
+			"text4, "
 			"int1, "
 			"int2 "
 		"FROM actions "
