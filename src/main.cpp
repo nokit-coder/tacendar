@@ -44,6 +44,7 @@ int main() {
 		a->body = "test nottification";
 		a->icon = "mail-send";
 		a->urgency = NOTIFY_URGENCY_CRITICAL;
+		a->category = "work";
 		a->timeout = 1000;
 		e.actions.push_back(a);
 

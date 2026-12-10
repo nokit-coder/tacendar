@@ -63,4 +63,5 @@ public:
   std::string icon;
   NotifyUrgency urgency = NOTIFY_URGENCY_NORMAL;
   uint32_t timeout = -1; // -1 -> default
+  std::string category;
 };
