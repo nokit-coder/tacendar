@@ -21,4 +21,3 @@ repeater  абстрактный класс позволяющий создав�
 (D) 2026-11-12 интеграция с tmux: запуск команды в новом tmux window/pane @feat +action
 (A) 2026-11-13 норм функции start stop в +threadPool @feat
 (B) 2026-12-09 вынести части sql запросов +dbManager @refactor
-x 2026-12-10 2026-12-09 добавить category +action @feat

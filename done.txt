@@ -16,3 +16,4 @@ x 2026-12-08 2026-11-12 в базе Action поля классов должны 
 x 2026-12-09 2026-12-09 добавить ActionNotify +action @feat
 x 2026-12-10 2026-12-09 добавить timeout +action @feat
 x 2026-12-10 2026-12-09 добавить urgency +action @feat
+x 2026-12-10 2026-12-09 добавить category +action @feat

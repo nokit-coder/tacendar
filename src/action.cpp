@@ -55,6 +55,11 @@ int operator+(ActionType t)     { return static_cast<int>(t); }
 
 void ActionCommand::exec() {
   FILE *pipe = popen((command + " 2>/dev/null").c_str(), "r");
+  if (!pipe) {
+    exit_code = 127;
+    output.clear();
+    return;
+  }
 
   output.clear();
   char buffer[128];
