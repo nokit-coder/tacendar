@@ -64,7 +64,9 @@ void ActionCommand::exec() {
   output.clear();
   char buffer[128];
   while (fgets(buffer, sizeof(buffer), pipe)) { output += buffer; }
-  exit_code = WEXITSTATUS(pclose(pipe));
+
+  int rc = pclose(pipe);
+  exit_code = (rc == -1) ? 126 : WEXITSTATUS(rc);
 }
 
 void Action::print_debug() {
