@@ -14,3 +14,4 @@ x 2026-12-08 2026-12-08 убрать event.end, добавить event.duration 
 x 2026-11-13 2026-11-08 разнести threadPool по файлам(.h, .cpp) +threadPool @refactor
 x 2026-12-08 2026-11-12 в базе Action поля классов должны хранится в столбцах text1, text2... int1, int2... чтобы не создавать куча неиспользуемых полей под каждую разновилность +dbManager @refactor
 x 2026-12-09 2026-12-09 добавить ActionNotify +action @feat
+x 2026-12-10 2026-12-09 добавить timeout +action @feat

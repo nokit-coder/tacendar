@@ -1,5 +1,4 @@
 ACXXFLAGS =
-# CXXFLAGS = $(ACXXFLAGS) -std=c++23 -lsqlite3 -Iinclude
 CXXFLAGS = $(ACXXFLAGS) -std=c++23 -Iinclude $(shell pkg-config --cflags libnotify)
 LDFLAGS = -lsqlite3 $(shell pkg-config --libs libnotify)
 
@@ -10,7 +9,6 @@ all: main
 
 main: $(OBJS) obj
 	g++ $(CXXFLAGS) $(OBJS) -o main $(LDFLAGS)
-	chmod +x main
 
 obj:
 	mkdir -p obj

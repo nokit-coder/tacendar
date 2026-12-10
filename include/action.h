@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <libnotify/notify.h>
 #include <sqlite3.h>
 #include <string>
 
@@ -60,7 +61,6 @@ public:
   std::string title;
   std::string body;
   std::string icon;
-  // int urgency = 1;
+  NotifyUrgency urgency = NOTIFY_URGENCY_NORMAL;
   uint32_t timeout = -1; // -1 -> default
-  // std::string category;
 };

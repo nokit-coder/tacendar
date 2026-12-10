@@ -78,11 +78,13 @@ void ActionNotify::save_to_db(sqlite3_stmt *stmt) const {
   int idx_text2 = sqlite3_bind_parameter_index( stmt, ":text2" );
   int idx_text3 = sqlite3_bind_parameter_index( stmt, ":text3" );
   int idx_int1  = sqlite3_bind_parameter_index( stmt, ":int1"  );
+  int idx_int2  = sqlite3_bind_parameter_index( stmt, ":int2"  );
 
   if (idx_text1 > 0) { sqlite3_bind_text ( stmt, idx_text1, title.c_str(), -1, SQLITE_TRANSIENT ); }
   if (idx_text2 > 0) { sqlite3_bind_text ( stmt, idx_text2, body.c_str(),  -1, SQLITE_TRANSIENT ); }
   if (idx_text3 > 0) { sqlite3_bind_text ( stmt, idx_text3, icon.c_str(),  -1, SQLITE_TRANSIENT ); }
   if (idx_int1  > 0) { sqlite3_bind_int  ( stmt, idx_int1,  timeout                             ); }
+  if (idx_int2  > 0) { sqlite3_bind_int  ( stmt, idx_int2,  static_cast<int>(urgency) ); }
 }
 
 void ActionNotify::load_from_db(sqlite3_stmt *stmt) {
@@ -94,6 +96,7 @@ void ActionNotify::load_from_db(sqlite3_stmt *stmt) {
     if ( name == "text2" ) body       = reinterpret_cast<const char *>(sqlite3_column_text (stmt, i));
     if ( name == "text3" ) icon       = reinterpret_cast<const char *>(sqlite3_column_text (stmt, i));
     if ( name == "int1"  ) timeout    =                                sqlite3_column_int  (stmt, i) ;
+    if ( name == "int2"  ) urgency    = static_cast< NotifyUrgency >(sqlite3_column_int  (stmt, i));
   }
 }
 
@@ -105,6 +108,7 @@ void ActionNotify::exec() {
 		icon.empty() ? nullptr : icon.c_str()
 	);
 
+  notify_notification_set_urgency(notification, urgency);
   if (timeout > 0) {
     notify_notification_set_timeout(notification, static_cast<uint32_t>(timeout));
   }
