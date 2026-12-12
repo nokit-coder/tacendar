@@ -1,6 +1,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
+#include <libnotify/notification.h>
 #include <memory>
 #include <print>
 #include <libnotify/notify.h>
@@ -43,7 +44,7 @@ int main() {
 		a->title = "test";
 		a->body = "test nottification";
 		a->icon = "mail-send";
-		a->urgency = NOTIFY_URGENCY_CRITICAL;
+		a->urgency = NOTIFY_URGENCY_LOW;
 		a->category = "work";
 		a->timeout = 1000;
 		e.actions.push_back(a);

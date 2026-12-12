@@ -44,7 +44,6 @@ bool Daemon::stop_daemon() {
 
 void Daemon::daemon() {
 	while (_is_running) {
-		if (!_is_running) { break; }
 		if (_db_changed) { _db_changed = false; std::println("db changed"); }
 
 		std::unique_lock<std::mutex> lock(_mutex);
@@ -72,11 +71,16 @@ void Daemon::daemon() {
 						// break;
 					}
 
-					if (event->actions.empty() || event->actions.back()->status == Action::Status::PAST) {
+					bool all_past = std::all_of(event->actions.begin(), event->actions.end(),
+						[](const std::shared_ptr<Action> &a) {
+							return a->status == Action::Status::PAST;
+						}
+					);
+					if (all_past) {
 						std::println("mark event as past"); // DEBUG
 						event->status = Event::Status::PAST;
 						if (!_db.insert_event(*event)) {
-							std::println("fuck... failed to update event: {}", _db.last_error());
+							std::println("fuck... failed to update event: {}", _db.last_error()); // TODO: logging
 						}
 					}
 				}
