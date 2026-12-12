@@ -6,9 +6,8 @@
 #include <string>
 
 enum class ActionType {
-  Base,
   Command,
-  Notify, // future
+  Notify,
 };
 
 class Action {
@@ -20,7 +19,7 @@ public:
   };
 
   uint64_t id = 0; // 0 -> undef
-  ActionType type;
+  const ActionType type;
   Status status = Status::STOPPED;
 
   Action(const ActionType &t) : type(t) {}

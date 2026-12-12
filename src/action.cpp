@@ -12,7 +12,6 @@ void Action::load_from_db(sqlite3_stmt *stmt) {
 	for (int i = 0; i < sqlite3_column_count(stmt); i++) {
 		std::string name = sqlite3_column_name(stmt, i);
 		if ( name == "id"     ) id     =                           sqlite3_column_int64 (stmt, i) ;
-		if ( name == "type"   ) type   = static_cast< ActionType >(sqlite3_column_int   (stmt, i));
 		if ( name == "status" ) status = static_cast< Status     >(sqlite3_column_int   (stmt, i));
 	}
 }
