@@ -8,7 +8,7 @@
 #include "dbManager.h"
 #include "event.h"
 
-SqliteDb::SqliteDb(const std::string &filename) { open(filename); }
+SqliteDb::SqliteDb(const std::string &filename) : _file_path(filename) { open(filename); }
 
 SqliteDb::~SqliteDb() {
   if (_db) {
@@ -497,3 +497,5 @@ bool auto_fetch_events(SqliteDb &db, std::vector<std::shared_ptr<Event>> &events
 std::time_t SqliteDb::last_write() const { return _last_write; }
 
 std::time_t SqliteDb::last_read() const { return _last_read; }
+
+const std::string &SqliteDb::file_path() const { return _file_path; }

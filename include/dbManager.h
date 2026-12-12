@@ -46,6 +46,9 @@ public:
   std::time_t last_write() const;
   std::time_t last_read() const;
 
+  // path to db file on disk
+  const std::string &file_path() const;
+
 private:
   sqlite3 *_db = nullptr;
   std::string _last_error;
