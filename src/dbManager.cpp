@@ -169,6 +169,8 @@ bool SqliteDb::insert_event(Event &event) {
   }
 
   sqlite3_finalize(stmt);
+
+  _last_write = std::time(nullptr);
   return true;
 }
 
@@ -216,6 +218,8 @@ bool SqliteDb::insert_action(Action &action, const uint64_t &event_id) {
   }
 
   sqlite3_finalize(stmt);
+
+  _last_write = std::time(nullptr);
   return true;
 }
 
@@ -271,6 +275,8 @@ bool SqliteDb::fetch_events(std::vector<std::shared_ptr<Event>> &events) {
 
   sqlite3_finalize(stmt);
 
+
+  _last_read = std::time(nullptr);
   return true;
 }
 
@@ -330,6 +336,7 @@ bool SqliteDb::fetch_next_event(std::shared_ptr<Event> &event, std::time_t now_u
 
   sqlite3_finalize(stmt);
 
+  _last_read = std::time(nullptr);
   return true;
 }
 
@@ -382,6 +389,7 @@ bool SqliteDb::fetch_running_events(std::vector<std::shared_ptr<Event>> &events)
 
   sqlite3_finalize(stmt);
 
+  _last_read = std::time(nullptr);
 	return true;
 }
 
@@ -444,6 +452,7 @@ bool SqliteDb::fetch_actions(const uint64_t event_id, std::vector<std::shared_pt
 
   sqlite3_finalize(stmt);
 
+  _last_read = std::time(nullptr);
 	return true;
 }
 
@@ -484,3 +493,7 @@ bool auto_fetch_events(SqliteDb &db, std::vector<std::shared_ptr<Event>> &events
 
 	return true;
 }
+
+std::time_t SqliteDb::last_write() const { return _last_write; }
+
+std::time_t SqliteDb::last_read() const { return _last_read; }

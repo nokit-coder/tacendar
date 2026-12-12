@@ -42,10 +42,16 @@ public:
   std::vector<std::shared_ptr<Action>> fetch_actions(const uint64_t event_id);
   bool fetch_actions(const uint64_t event_id, std::vector<std::shared_ptr<Action>> &action);
 
+  // last operation timestamps
+  std::time_t last_write() const;
+  std::time_t last_read() const;
+
 private:
   sqlite3 *_db = nullptr;
   std::string _last_error;
   std::string _file_path;
+  std::time_t _last_write = 0;
+  std::time_t _last_read = 0;
 
   // exec non returning/param sql
   bool exec(const char sql[]);
