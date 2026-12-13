@@ -11,6 +11,7 @@
 class SqliteDb {
 public:
   SqliteDb(const std::string &filename);
+  SqliteDb(SqliteDb&) = delete;
   ~SqliteDb();
 
   // open db
