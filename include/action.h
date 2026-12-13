@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <libnotify/notify.h>
+#include <memory>
 #include <sqlite3.h>
 #include <string>
 
@@ -64,3 +65,5 @@ public:
   uint32_t timeout = -1; // -1 -> default
   std::string category;
 };
+
+std::shared_ptr<Action> create_action(const ActionType type);

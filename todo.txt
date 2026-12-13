@@ -1,5 +1,4 @@
 (D) разнести dbManager по файлам +dbManager @refactor
-x 2026-12-13 2026-12-13 реализовать чекалку для бд +watchdog @feat
 (C) реализовать задержку для action +action @feat
 (D) разнести actions по файлам когда их будет много +action @refactor
 (B) вынести prepare_stmt в функцию +dbManager @refactor
@@ -20,4 +19,4 @@ repeater  абстрактный класс позволяющий создав�
 (A) 2026-11-13 норм функции start stop в +threadPool @feat
 (B) 2026-12-09 вынести части sql запросов +dbManager @refactor
 (C) 2026-12-12 интеграция можно открывать вкладку в браузере или еще чот делать с ним +action @feat
-(A) 2026-12-12 функцию-фабрику для создания Action +dbManager @feat
+x 2026-12-13 2026-12-12 функцию-фабрику для создания Action +dbManager @feat

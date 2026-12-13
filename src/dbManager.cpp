@@ -435,15 +435,7 @@ bool SqliteDb::fetch_actions(const uint64_t event_id, std::vector<std::shared_pt
   while (sqlite3_step(stmt) == SQLITE_ROW) {
     ActionType type = static_cast<ActionType>(sqlite3_column_int(stmt, 1));
 
-    std::shared_ptr<Action> a;
-
-    if (type == ActionType::Command) {
-      a = std::make_shared<ActionCommand>();
-    } else if (type == ActionType::Notify) {
-      a = std::make_shared<ActionNotify>();
-    } else {
-      continue;
-    }
+    std::shared_ptr<Action> a = create_action(type);
 
     a->load_from_db(stmt);
 

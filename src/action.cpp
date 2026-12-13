@@ -1,6 +1,7 @@
 #include "action.h"
 
 #include <cstdio>
+#include <memory>
 #include <sqlite3.h>
 #include <libnotify/notify.h>
 #include <print>
@@ -127,4 +128,10 @@ void ActionNotify::exec() {
 
 void ActionNotify::print_debug() {
   // printf("check action %lu(%i) : \"%s\" : \"%s\" : %i : %i : \"%s\" : \"%s\"\n", id, status, title.c_str(), body.c_str(), urgency, timeout_ms, category.c_str());
+}
+
+std::shared_ptr<Action> create_action(const ActionType type) {
+	if (type == ActionType::Command) { return std::make_shared<ActionCommand>(); }
+	if (type == ActionType::Notify) { return std::make_shared<ActionNotify>(); }
+	return nullptr;
 }
