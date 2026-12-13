@@ -10,10 +10,10 @@
 struct Event {
 public:
   enum class Status {
-    STOPPED,
-    RUNNING,
-    PAST,
-  };
+    PENDING,
+    ACTIVE,
+    PAST, // TODO: придумать название
+  }; // без третьего статуса будет бесконечный цикл в daemon
 
   uint64_t id = 0;                               // 0 -> undef
   std::chrono::system_clock::time_point start{}; // event start time/date
@@ -22,7 +22,7 @@ public:
   std::string description;
   bool is_checkable = false; // is check box available
   bool is_checked = false;   // is check box active
-  Status status = Status::STOPPED;
+  Status status = Status::PENDING;
   std::vector<std::shared_ptr<Action>> actions;
 };
 

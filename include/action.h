@@ -13,15 +13,15 @@ enum class ActionType {
 
 class Action {
 public:
-  enum class Status {
-    STOPPED,
-    RUNNING,
-    PAST,
+  enum class Status { // вариануты могут быть
+    PENDING, //            WAITING
+    RUNNING, // EXECUTING  ACTIVE
+    COMPLETED,//           DONE
   };
 
   uint64_t id = 0; // 0 -> undef
   const ActionType type;
-  Status status = Status::STOPPED;
+  Status status = Status::PENDING;
 
   Action(const ActionType &t) : type(t) {}
   virtual ~Action() = default;

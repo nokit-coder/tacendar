@@ -55,13 +55,13 @@ void Daemon::daemon() {
 			std::vector<std::shared_ptr<Event>> events;
 			if (_db.fetch_running_events(events)) {
 				for (const auto& event : events) {
-					std::println("check running event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
+					std::println("daemon: check running event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
 					_db.fetch_actions(event->id, event->actions);
 					for (const auto &action : event->actions) {
 						action->print_debug(); // DEBUG
 
-						if (action->status != Action::Status::STOPPED) { continue; }
-						std::println("execute action\n"); // DEBUG
+						if (action->status != Action::Status::PENDING) { continue; }
+						std::println("daemon: execute action"); // DEBUG
 
 						action->status = Action::Status::RUNNING;
 						if (!_db.insert_action(*action, event->id)) {
@@ -75,11 +75,11 @@ void Daemon::daemon() {
 
 					bool all_past = std::all_of(event->actions.begin(), event->actions.end(),
 						[](const std::shared_ptr<Action> &a) {
-							return a->status == Action::Status::PAST;
+							return a->status == Action::Status::COMPLETED;
 						}
 					);
 					if (all_past) {
-						std::println("mark event as past"); // DEBUG
+						std::println("daemon: mark event as past"); // DEBUG
 						event->status = Event::Status::PAST;
 						if (!_db.insert_event(*event)) {
 							std::println("fuck... failed to update event: {}", _db.last_error()); // TODO: logging
@@ -97,14 +97,14 @@ void Daemon::daemon() {
 
 		// ожидание
 		if (event != nullptr) {
-			std::println("wait start"); // DEBUG
+			std::println("daemon: wait start"); // DEBUG
 			_cv.wait_until(lock, event->start);
-			std::println("wait end"); // DEBUG
+			std::println("daemon: wait end"); // DEBUG
 		} else {
 			// бесконечный сон
-			std::println("sleep start"); // DEBUG
+			std::println("daemon: sleep start"); // DEBUG
 			_cv.wait(lock);
-			std::println("sleep end"); // DEBUG
+			std::println("daemon: sleep end"); // DEBUG
 			continue;
 		}
 
@@ -112,11 +112,11 @@ void Daemon::daemon() {
 		if (_db_changed)  { continue; }
 
 		// дебаг лог
-	 	std::println("check event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
+	 	std::println("daemon: check event {}({}, {}) : \"{}\"", event->name, event->id, +event->status, event->description); // DEBUG
 
 		// сохраняем в бд новый статус event
-		if (event->status != Event::Status::RUNNING) {
-			event->status = Event::Status::RUNNING;
+		if (event->status != Event::Status::ACTIVE) {
+			event->status = Event::Status::ACTIVE;
 			if (!_db.insert_event(*event)) {
 				std::println("fuck... failed to update event: {}", _db.last_error());
 				continue;
@@ -126,15 +126,14 @@ void Daemon::daemon() {
 }
 
 void Daemon::watchdog() {
-	std::println("watchdog started");
-
 	while (_is_running) {
 		std::this_thread::sleep_for(std::chrono::seconds(1));
 
 		struct stat st;
 		if (stat(_db.file_path().c_str(), &st) == 0) {
 			std::time_t now_mtime = st.st_mtime;
-			std::println("watchdog: last {} {} now {}", _db.last_read(), _db.last_write(), now_mtime); // DEBUG
+			// std::println("watchdog: last {} {} now {}", _db.last_read(), _db.last_write(), now_mtime); // DEBUG
+
 			if (now_mtime > _db.last_read() && now_mtime != _db.last_write()) {
 				std::println("watchdog: db file changed"); // DEBUG
 				_db_changed = true;
@@ -146,16 +145,16 @@ void Daemon::watchdog() {
 
 void Daemon::exec_action_in_thread(std::shared_ptr<Action> action, const uint64_t event_id) {
 	action_procs.enqueue([this, action, event_id]() {
-		std::println("executing action in thread"); // DEBUG
+		std::println("action thread: executing action in thread"); // DEBUG
 
 		action->exec();
 
-		std::println("done executing action in thread"); // DEBUG
+		std::println("action thread: done executing action in thread"); // DEBUG
 
 		{
 			std::lock_guard<std::mutex> lock(this->_mutex);
 
-			action->status = Action::Status::PAST;
+			action->status = Action::Status::COMPLETED;
 
 			if (!this->_db.insert_action(*action, event_id)) {
 				std::println("fuck... failed to save action: {}", this->_db.last_error());
