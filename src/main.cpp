@@ -27,7 +27,7 @@ int main() {
 	if_err();
 
 	// [ TEST DAEMON ]
-	Daemon d(db);
+	Daemon d(*(new SqliteDb("db.db")));
 	// std::this_thread::sleep_for(std::chrono::seconds(1));
 	d.start_daemon();
 
@@ -53,8 +53,8 @@ int main() {
 		auto_insert_event(db, e);
 		if_err();
 	}
-	std::println("notify");
-	d.notify();
+	// std::println("notify");
+	// d.notify();
 	
-	std::this_thread::sleep_for(std::chrono::seconds(3));
+	std::this_thread::sleep_for(std::chrono::seconds(5));
 }

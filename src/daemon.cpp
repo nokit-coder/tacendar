@@ -6,12 +6,14 @@
 #include <condition_variable>
 #include <chrono>
 #include <cstdint>
+#include <ctime>
 #include <iostream>
 #include <memory>
 #include <mutex>
 #include <thread>
 #include <print>
 #include <vector>
+#include <sys/stat.h>
 
 Daemon::Daemon(SqliteDb &db) : _db(db) {}
 
@@ -124,6 +126,22 @@ void Daemon::daemon() {
 }
 
 void Daemon::watchdog() {
+	std::println("watchdog started");
+
+	while (_is_running) {
+		std::this_thread::sleep_for(std::chrono::seconds(1));
+
+		struct stat st;
+		if (stat(_db.file_path().c_str(), &st) == 0) {
+			std::time_t now_mtime = st.st_mtime;
+			std::println("watchdog: last {} {} now {}", _db.last_read(), _db.last_write(), now_mtime); // DEBUG
+			if (now_mtime > _db.last_read() && now_mtime != _db.last_write()) {
+				std::println("watchdog: db file changed"); // DEBUG
+				_db_changed = true;
+				_cv.notify_all();
+			}
+		}
+	}
 }
 
 void Daemon::exec_action_in_thread(std::shared_ptr<Action> action, const uint64_t event_id) {
