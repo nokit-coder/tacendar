@@ -110,7 +110,6 @@ void ActionNotify::load_from_db(sqlite3_stmt *stmt) {
 }
 
 void ActionNotify::exec() {
-	std::println("icon: {}", icon);
   NotifyNotification *notification = notify_notification_new(
 		title.c_str(),
 		body.c_str(),
